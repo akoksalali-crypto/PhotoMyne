@@ -1,0 +1,5 @@
+# Windows DirectX 12 GPU acceleration (AMD / Intel / NVIDIA)
+# Install into backend\.venv via:
+#   pip install -r requirements.txt
+#   pip install -r requirements-directml.txt
+onnxruntime-directml>=1.17.0

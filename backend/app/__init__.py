@@ -1,0 +1,1 @@
+"""PhotoMyne FastAPI backend package."""

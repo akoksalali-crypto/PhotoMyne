@@ -1,0 +1,33 @@
+name: photomyne_app
+description: Photomyne tarzi akilli fotograf tarayici ve yerel ONNX AI restorasyon uygulamasi.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  dio: ^5.7.0
+  flutter_riverpod: ^2.6.1
+  image_picker: ^1.1.2
+  camera: ^0.12.2
+  sensors_plus: ^7.1.1
+  google_mlkit_object_detection: ^1.0.3
+  vibration: ^3.2.1
+  path_provider: ^2.1.4
+  share_plus: ^10.1.2
+  gal: ^2.3.0
+  shared_preferences: ^2.3.2
+  path: ^1.9.0
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
