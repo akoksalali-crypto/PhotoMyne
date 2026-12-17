@@ -38,6 +38,22 @@ class ManualCropRequest(BaseModel):
     corners: list[list[float]] = Field(..., min_length=4, max_length=4)
 
 
+def _validate_upscale_factor(value: int) -> int:
+    if value not in (2, 4):
+        raise ValueError("upscale_factor yalnizca 2 veya 4 olabilir.")
+    return value
+
+
+try:
+    from pydantic import field_validator as _field_validator  # pydantic v2
+except Exception:  # pragma: no cover
+    _field_validator = None  # type: ignore[assignment]
+try:
+    from pydantic import validator as _validator  # pydantic v1
+except Exception:  # pragma: no cover
+    _validator = None  # type: ignore[assignment]
+
+
 class EnhanceRequest(BaseModel):
     image_url: str | None = None
     auto_color: bool = False
@@ -54,6 +70,16 @@ class EnhanceRequest(BaseModel):
     glare_remove: bool = False
     defade_restore: bool = False
     motion_deblur: bool = False
+
+    if _field_validator is not None:
+        @_field_validator("upscale_factor")
+        @classmethod
+        def _check_upscale_factor(cls, value: int) -> int:
+            return _validate_upscale_factor(int(value))
+    elif _validator is not None:  # pragma: no cover
+        @_validator("upscale_factor")
+        def _check_upscale_factor_v1(cls, value: int) -> int:
+            return _validate_upscale_factor(int(value))
 
 
 class BrushStroke(BaseModel):
@@ -352,8 +378,16 @@ async def restore_enhance(request: Request) -> dict[str, Any]:
         if raw_factor is not None:
             try:
                 upscale_factor = int(str(raw_factor))
-            except ValueError:
-                upscale_factor = 2
+            except ValueError as exc:
+                raise HTTPException(
+                    status_code=422,
+                    detail="upscale_factor tam sayi olmalidir (2 veya 4).",
+                ) from exc
+            if upscale_factor not in (2, 4):
+                raise HTTPException(
+                    status_code=422,
+                    detail="upscale_factor yalnizca 2 veya 4 olabilir.",
+                )
 
         if isinstance(upload, UploadFile) or hasattr(upload, "read"):
             raw = await upload.read()
